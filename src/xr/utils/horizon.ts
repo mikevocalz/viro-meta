@@ -84,7 +84,7 @@ export function getDeviceContext(): {
   let deviceType: "quest1" | "quest2" | "quest3" | "questpro" | "other" =
     "other";
   if (quest) {
-    const model = String(Platform.constants?.Model || "").toLowerCase();
+    const model = String("Model" in Platform.constants ? Platform.constants.Model : "").toLowerCase();
     if (model.includes("quest 3") || model.includes("quest3")) {
       deviceType = "quest3";
     } else if (model.includes("quest 2") || model.includes("quest2")) {

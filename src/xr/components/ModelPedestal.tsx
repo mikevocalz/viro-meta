@@ -24,20 +24,7 @@ interface ModelPedestalProps {
   position?: [number, number, number];
 }
 
-// Fallback model - use Khronos Damaged Helmet if no local model
-const FALLBACK_MODEL =
-  "https://github.com/KhronosGroup/glTF-Sample-Models/raw/main/2.0/DamagedHelmet/glTF-Binary/DamagedHelmet.glb";
-
-// Try to use local model, fallback to remote
-const DEFAULT_MODEL = (() => {
-  try {
-    // Attempt to require local model
-    return require("../../../assets/models/showroom-model.glb");
-  } catch {
-    horizonLog("Local GLB not found, using fallback");
-    return FALLBACK_MODEL;
-  }
-})();
+const DEFAULT_MODEL = require("../../../assets/models/demo.glb");
 
 // Register materials for the pedestal
 ViroMaterials.createMaterials({
@@ -141,8 +128,8 @@ const ModelPedestalComponent: React.FC<ModelPedestalProps> = ({
   // Model URI handling
   const modelUri =
     typeof modelSource === "number"
-      ? modelSource // Local require
-      : modelSource; // String URI
+      ? modelSource
+      : { uri: modelSource };
 
   return (
     <ViroNode position={position}>
