@@ -6,7 +6,7 @@
  */
 
 import React, { useRef, useCallback } from "react";
-import { ViroVRSceneNavigator, ViroController } from "@reactvision/react-viro";
+import { ViroVRSceneNavigator, ViroController, exitVRScene } from "@reactvision/react-viro";
 import { findNodeHandle, NativeModules } from "react-native";
 import { QuestShowroomScene } from "./QuestShowroomScene";
 import { horizonLog, isQuest, hasOpenXRSupport } from "./utils/horizon";
@@ -19,7 +19,7 @@ interface QuestShowroomNavigatorProps {
   onExitVR?: () => void;
 }
 
-const { VRLauncher, VRModuleOpenXR } = NativeModules;
+const { VRModuleOpenXR } = NativeModules;
 
 export function QuestShowroomNavigator({
   modelSource,
@@ -75,11 +75,7 @@ export function QuestShowroomNavigator({
     onExitVR?.();
 
     // Exit VR scene via native module
-    try {
-      VRLauncher?.exitVRScene?.();
-    } catch (e) {
-      horizonLog("Exit VR failed:", e);
-    }
+    void exitVRScene().catch((e) => horizonLog("Exit VR failed:", e));
   }, [onExitVR]);
 
   if (!questReady) {

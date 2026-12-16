@@ -35,7 +35,7 @@ export async function preloadGLBModel(
     let asset: Asset | null = null;
 
     if (typeof modelSource === "number") {
-      // Local require() - e.g., require("./assets/models/showroom-model.glb")
+      // Local require() - e.g., require("./assets/models/demo.glb")
       asset = Asset.fromModule(modelSource);
     } else {
       // Remote URL
@@ -49,7 +49,6 @@ export async function preloadGLBModel(
     return {
       uri: asset.localUri ?? asset.uri,
       loaded: true,
-      size: asset.height, // expo-asset uses height for binary size sometimes
     };
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
@@ -91,7 +90,7 @@ export const RECOMMENDED_GLB_SOURCES = {
   // Use these as placeholders - replace with your own models
 
   // Local placeholder path
-  localPlaceholder: require("../../../assets/models/showroom-model.glb"),
+  localPlaceholder: require("../../../assets/models/demo.glb"),
 };
 
 /**

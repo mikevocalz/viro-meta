@@ -13,8 +13,8 @@
 import React, { useEffect } from "react";
 import {
   ViroScene,
-  Viro360Image,
-  ViroSkyBox,
+  ViroSphere,
+  ViroMaterials,
   ViroCamera,
 } from "@reactvision/react-viro";
 import { ModelPedestal } from "./components/ModelPedestal";
@@ -23,19 +23,9 @@ import { FloatingControlPanel } from "./components/FloatingControlPanel";
 import { InfoPanel } from "./components/InfoPanel";
 import { horizonLog, getDeviceContext } from "./utils/horizon";
 
-// Default environment - dark studio
-const ENVIRONMENT_SOURCE = {
-  // Use a dark gradient skybox for studio feel
-  nx: require("../../assets/textures/studio_nx.jpg"),
-  ny: require("../../assets/textures/studio_ny.jpg"),
-  nz: require("../../assets/textures/studio_nz.jpg"),
-  px: require("../../assets/textures/studio_px.jpg"),
-  py: require("../../assets/textures/studio_py.jpg"),
-  pz: require("../../assets/textures/studio_pz.jpg"),
-};
-
-// Fallback to solid color if textures missing
-const FALLBACK_BG_COLOR = "#0A0A0F";
+ViroMaterials.createMaterials({
+  showroomStudio: { lightingModel: "Constant", diffuseColor: "#0A0A0F" },
+});
 
 interface QuestShowroomSceneProps {
   // Optional model source override
@@ -56,33 +46,12 @@ export function QuestShowroomScene({ modelSource }: QuestShowroomSceneProps) {
     }
   }, []);
 
-  // Try to use environment, fallback to color
-  const hasEnvironmentTextures = (() => {
-    try {
-      require("../../assets/textures/studio_px.jpg");
-      return true;
-    } catch {
-      return false;
-    }
-  })();
-
   return (
     <ViroScene>
       {/* Camera setup - comfortable viewing position */}
       <ViroCamera position={[0, 0, 0]} rotation={[0, 0, 0]} active />
 
-      {/* Environment / Background */}
-      {hasEnvironmentTextures ? (
-        <ViroSkyBox source={ENVIRONMENT_SOURCE} />
-      ) : (
-        // Fallback: render a solid color sphere or use default skybox
-        // Viro360Image requires an actual image source, not a color
-        <Viro360Image
-          source={{
-            uri: "https://raw.githubusercontent.com/ViroCommunity/assets/main/skybox/studio.jpg",
-          }}
-        />
-      )}
+      <ViroSphere radius={30} facesOutward={false} materials={["showroomStudio"]} />
 
       {/* Professional Lighting */}
       <LightingRig />
