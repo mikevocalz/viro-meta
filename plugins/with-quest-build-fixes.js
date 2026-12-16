@@ -16,7 +16,9 @@
 //        that expo-horizon-core does not inject
 //      - Package visibility queries for Horizon system apps (vrshell, systemux)
 //      - com.oculus.ossplash metadata
-const { withAppBuildGradle, withAndroidManifest } = require('@expo/config-plugins');
+const fs = require('node:fs');
+const path = require('node:path');
+const { withAppBuildGradle, withAndroidManifest, withFinalizedMod } = require('@expo/config-plugins');
 
 const MISSING_DIM_MARKER = 'missingDimensionStrategy "device"';
 const PICK_FIRST_MARKER = 'libarcore_sdk_c.so';
@@ -81,7 +83,24 @@ const withQuestBuildFixes = (config) => {
     return cfg;
   });
 
-  return config;
+  // Public Viro 3.5 still generates the legacy RN activity delegate.
+  return withFinalizedMod(config, [
+    'android',
+    (cfg) => {
+      const file = path.join(
+        cfg.modRequest.platformProjectRoot, 'app/src/main/java',
+        ...cfg.android.package.split('.'), 'VRActivity.kt',
+      );
+      const source = fs.readFileSync(file, 'utf8');
+      const legacy = 'DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)';
+      if (source.includes(legacy)) {
+        fs.writeFileSync(file, source
+          .replace(legacy, 'DefaultReactActivityDelegate(this, mainComponentName)')
+          .replace(/^import com\.facebook\.react\.defaults\.DefaultNewArchitectureEntryPoint\.fabricEnabled\r?\n/m, ''));
+      }
+      return cfg;
+    },
+  ]);
 };
 
 function upsertMeta(metaArray, name, value) {
